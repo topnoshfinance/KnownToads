@@ -31,6 +31,16 @@ export function Header() {
           Directory
         </Link>
         <Link 
+          href="/stats"
+          style={{
+            fontWeight: pathname === '/stats' ? 'var(--font-bold)' : 'var(--font-medium)',
+            borderBottom: pathname === '/stats' ? '3px solid var(--toby-blue)' : 'none',
+            paddingBottom: 'var(--spacing-xs)',
+          }}
+        >
+          Stats
+        </Link>
+        <Link 
           href="/profile/edit"
           style={{
             fontWeight: pathname === '/profile/edit' ? 'var(--font-bold)' : 'var(--font-medium)',

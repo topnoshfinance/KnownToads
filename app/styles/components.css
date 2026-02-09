@@ -212,3 +212,44 @@
 .swap-dropdown-option:hover {
   background: var(--ice-blue) !important;
 }
+
+/* Stats Cards */
+.stats-card {
+  background: var(--white);
+  border: 2px solid var(--toby-blue);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+  transition: all var(--transition-base);
+}
+
+.stats-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+}
+
+.stats-card-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stats-card-value {
+  font-size: var(--text-4xl);
+  font-weight: var(--font-bold);
+  color: var(--deep-blue);
+  margin-bottom: var(--spacing-xs);
+}
+
+.stats-card-subtitle {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.stats-section {
+  width: 100%;
+}

@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createTradeCall, setApiKey } from '@zoralabs/coins-sdk';
+import { Address } from 'viem';
 
-const ZORA_API_BASE_URL = 'https://api-sdk.zora.engineering';
-const BASE_CHAIN_ID = 8453;
 const ZORA_QUOTE_SLIPPAGE = 0.05;
+
+// Set API key if available
+const apiKey = process.env.ZORA_API_KEY;
+if (apiKey) {
+  setApiKey(apiKey);
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,26 +31,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Build request body matching Zora API schema
-    const requestBody = {
-      tokenIn: {
-        type: "erc20",
-        address: sellToken,
-      },
-      tokenOut: {
-        type: "erc20",
-        address: buyToken,
-      },
-      amountIn: sellAmount.toString(),
-      chainId: BASE_CHAIN_ID,
-      sender: takerAddress,
-      recipient: takerAddress,
-      slippage: ZORA_QUOTE_SLIPPAGE,
-    };
-
-    // Server-side: ZORA_API_KEY is available here
-    const apiKey = process.env.ZORA_API_KEY;
-    
     if (!apiKey) {
       console.error('[Quote API] ZORA_API_KEY not set in environment variables');
       return NextResponse.json(
@@ -53,55 +39,58 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      'api-key': apiKey,
-    };
-
-    console.log('[Quote API] Fetching quote from Zora:', {
+    console.log('[Quote API] Fetching quote from Zora SDK:', {
       sellToken,
       buyToken,
       sellAmount,
-      hasApiKey: !!apiKey,
     });
 
-    const response = await fetch(`${ZORA_API_BASE_URL}/quote`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(requestBody),
+    // Use Zora SDK's createTradeCall to get accurate quote
+    // This is the same method used during actual trade execution
+    const quoteResponse = await createTradeCall({
+      sell: {
+        type: "erc20",
+        address: sellToken as Address,
+      },
+      buy: {
+        type: "erc20",
+        address: buyToken as Address,
+      },
+      amountIn: BigInt(sellAmount),
+      slippage: ZORA_QUOTE_SLIPPAGE,
+      sender: takerAddress as Address,
+      recipient: takerAddress as Address,
     });
 
-    console.log('[Quote API] Zora response status:', response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('[Quote API] Zora API error:', {
-        status: response.status,
-        statusText: response.statusText,
-        body: errorText,
-      });
-      
-      // Return null-like response for no liquidity cases
-      if (response.status === 404 || response.status === 400) {
-        return NextResponse.json({ quote: null });
-      }
-      
-      return NextResponse.json(
-        { error: `Zora API error: ${response.status}` },
-        { status: response.status }
-      );
-    }
-
-    const quote = await response.json();
-    
     console.log('[Quote API] Quote successful:', {
-      buyAmount: quote.buyAmount,
-      sellAmount: quote.sellAmount,
+      amountOut: quoteResponse.quote.amountOut,
+      slippage: quoteResponse.quote.slippage,
     });
 
-    return NextResponse.json({ quote });
+    // Format response to match expected structure
+    // Note: amountOut from SDK is a string, keep it as string for API response
+    const formattedQuote = {
+      buyAmount: quoteResponse.quote.amountOut, // Already a string from SDK
+      sellAmount: sellAmount,
+      buyToken: buyToken,
+      sellToken: sellToken,
+    };
+
+    return NextResponse.json({ quote: formattedQuote });
   } catch (error) {
     console.error('[Quote API] Error:', error);
+    
+    // Return null quote for expected failures (no liquidity, etc.)
+    // Check for SDK-specific error types
+    if (error instanceof Error) {
+      const errorMessage = error.message.toLowerCase();
+      if (errorMessage.includes('no liquidity') || 
+          errorMessage.includes('quote failed') ||
+          errorMessage.includes('insufficient liquidity')) {
+        return NextResponse.json({ quote: null });
+      }
+    }
+    
     return NextResponse.json(
       { error: 'Failed to fetch quote' },
       { status: 500 }

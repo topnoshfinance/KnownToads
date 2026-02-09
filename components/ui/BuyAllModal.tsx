@@ -499,8 +499,8 @@ export function BuyAllModal({ isOpen, onClose, profiles }: BuyAllModalProps) {
                 <strong>Buy equal shares of all creator coins in the directory!</strong>
               </p>
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
-                This will execute multiple transactions (one per coin). Each purchase happens
-                sequentially with progress tracking.
+                Purchases happen sequentially with automatic permit handling via Zora. 
+                You'll be prompted once per token for signing permits and transactions.
               </p>
             </div>
 
@@ -837,7 +837,7 @@ export function BuyAllModal({ isOpen, onClose, profiles }: BuyAllModalProps) {
                 textAlign: 'center',
               }}
             >
-              Powered by Zora • Multiple transactions will be executed
+              Powered by Zora • Sequential swaps with automatic permit handling
             </div>
           </>
         )}

@@ -13,6 +13,7 @@ export interface Profile {
   zora_page_url?: string | null;
   zora_page_valid?: boolean;
   token_ticker?: string | null;
+  neynar_score?: number | null;
   created_at: string;
   updated_at: string;
 }
