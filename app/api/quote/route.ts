@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     // Use Zora SDK's createTradeCall to get accurate quote
     // This is the same method used during actual trade execution
-    const quote = await createTradeCall({
+    const quoteResponse = await createTradeCall({
       sell: {
         type: "erc20",
         address: sellToken as Address,
@@ -63,16 +63,16 @@ export async function POST(request: NextRequest) {
     });
 
     console.log('[Quote API] Quote successful:', {
-      buyAmount: quote.buyAmount,
-      sellAmount: quote.sellAmount,
+      amountOut: quoteResponse.quote.amountOut,
+      slippage: quoteResponse.quote.slippage,
     });
 
     // Format response to match expected structure
     const formattedQuote = {
-      buyAmount: quote.buyAmount,
-      sellAmount: quote.sellAmount,
-      buyToken: quote.buyToken,
-      sellToken: quote.sellToken,
+      buyAmount: quoteResponse.quote.amountOut,
+      sellAmount: sellAmount,
+      buyToken: buyToken,
+      sellToken: sellToken,
     };
 
     return NextResponse.json({ quote: formattedQuote });

@@ -94,6 +94,7 @@ export function getBuyAllQuote(
 
 /**
  * Execute buy all transaction - purchases each coin sequentially
+ * Note: Zora SDK v0.4.0 handles permits automatically, so no separate approval needed
  */
 export async function executeBuyAll(
   quote: BuyAllQuote,
@@ -147,9 +148,9 @@ export async function executeBuyAll(
       console.error(`[Buy All] Exception: ${coin.username}`, error);
     }
 
-    // Small delay between transactions to avoid overwhelming the network
+    // Small delay between transactions to avoid rate limiting (reduced from 1000ms to 500ms)
     if (i < quote.coins.length - 1) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
 
