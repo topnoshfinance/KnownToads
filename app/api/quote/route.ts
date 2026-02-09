@@ -68,8 +68,9 @@ export async function POST(request: NextRequest) {
     });
 
     // Format response to match expected structure
+    // Note: amountOut from SDK is a string, keep it as string for API response
     const formattedQuote = {
-      buyAmount: quoteResponse.quote.amountOut,
+      buyAmount: quoteResponse.quote.amountOut, // Already a string from SDK
       sellAmount: sellAmount,
       buyToken: buyToken,
       sellToken: sellToken,
@@ -80,9 +81,14 @@ export async function POST(request: NextRequest) {
     console.error('[Quote API] Error:', error);
     
     // Return null quote for expected failures (no liquidity, etc.)
-    const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
-    if (errorMessage.includes('no liquidity') || errorMessage.includes('quote failed')) {
-      return NextResponse.json({ quote: null });
+    // Check for SDK-specific error types
+    if (error instanceof Error) {
+      const errorMessage = error.message.toLowerCase();
+      if (errorMessage.includes('no liquidity') || 
+          errorMessage.includes('quote failed') ||
+          errorMessage.includes('insufficient liquidity')) {
+        return NextResponse.json({ quote: null });
+      }
     }
     
     return NextResponse.json(

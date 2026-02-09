@@ -74,19 +74,24 @@ export default function StatsPage() {
             : sortedScores[mid];
       }
 
-      // Calculate distribution
+      // Calculate distribution (exclusive upper bounds except for last bucket)
       const distribution = [
-        { range: '0-0.2', min: 0, max: 0.2, count: 0 },
-        { range: '0.2-0.4', min: 0.2, max: 0.4, count: 0 },
-        { range: '0.4-0.6', min: 0.4, max: 0.6, count: 0 },
-        { range: '0.6-0.8', min: 0.6, max: 0.8, count: 0 },
-        { range: '0.8-1.0', min: 0.8, max: 1.0, count: 0 },
+        { range: '0-0.2', min: 0, max: 0.2, count: 0, isLast: false },
+        { range: '0.2-0.4', min: 0.2, max: 0.4, count: 0, isLast: false },
+        { range: '0.4-0.6', min: 0.4, max: 0.6, count: 0, isLast: false },
+        { range: '0.6-0.8', min: 0.6, max: 0.8, count: 0, isLast: false },
+        { range: '0.8-1.0', min: 0.8, max: 1.0, count: 0, isLast: true },
       ];
 
       profilesWithScores.forEach((p) => {
         const score = p.neynar_score || 0;
         for (const bucket of distribution) {
-          if (score >= bucket.min && score <= bucket.max) {
+          // Use exclusive upper bound except for last bucket
+          const matchesRange = bucket.isLast 
+            ? score >= bucket.min && score <= bucket.max
+            : score >= bucket.min && score < bucket.max;
+          
+          if (matchesRange) {
             bucket.count++;
             break;
           }
